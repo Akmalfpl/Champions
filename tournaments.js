@@ -80,7 +80,7 @@
       ".tm-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.tm-hd h2{margin:0;font-size:20px;font-weight:700;min-width:0;word-break:break-word}",
       ".tm-adm{margin-top:10px;border:1px solid var(--ln);border-radius:14px;background:var(--s1);overflow:hidden}.tm-adm>summary{list-style:none;cursor:pointer;padding:10px 14px;font-size:13px;font-weight:600;color:var(--mu);display:flex;align-items:center;justify-content:space-between}.tm-adm>summary::-webkit-details-marker{display:none}.tm-adm>summary:after{content:'▾';transition:transform .2s}.tm-adm[open]>summary:after{transform:rotate(180deg)}.tm-adm .tm-row{padding:0 12px 12px}",
       ".tm-info{margin-top:8px;border:1px dashed var(--ln);border-radius:12px;background:var(--s2);overflow:hidden}.tm-info>summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:12.5px;font-weight:600;color:var(--mu);display:flex;align-items:center;justify-content:space-between}.tm-info>summary::-webkit-details-marker{display:none}.tm-info>summary:after{content:'▾';transition:transform .2s}.tm-info[open]>summary:after{transform:rotate(180deg)}.tm-info>div{padding:0 12px 10px}.tm-info .tm-note{margin-top:6px}",
-      ".tm-tabs{scroll-snap-type:x proximity;position:sticky;top:calc(60px + var(--safe-t,0px));z-index:4;background:linear-gradient(to bottom,var(--bg) 78%,transparent);margin:0 -2px;padding-inline:2px}.tm-tab{scroll-snap-align:center;transition:background-color .2s,border-color .2s,transform .15s}.tm-tab:active{transform:scale(.95)}",
+      ".tm-tabs{scroll-snap-type:x proximity;margin:0 -2px;padding-inline:2px}.tm-tab{scroll-snap-align:center;transition:background-color .2s,border-color .2s,transform .15s}.tm-tab:active{transform:scale(.95)}",
       ".tm-sec2{margin:16px 2px 8px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mu)}.tm-sec2:after{content:'';flex:1;height:1px;background:var(--ln)}",
       "@keyframes tmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.tm-an{animation:tmIn .26s ease both}",
       "@media (prefers-reduced-motion:reduce){.tm-in{animation:none}.tm-tab,.tm-it{transition:none}}"
@@ -319,6 +319,10 @@
     });
     return q;
   }
+  /* أعمدة الترتيب: معايير كسر التعادل بالترتيب اللي اختاره الأدمن، وبعدها الباقي من له/عليه/الفارق */
+  var TBC = { diff: ["الفارق", function (r) { return r.diff; }, "فارق النقاط"], pf: ["له", function (r) { return r.pf; }, "النقاط له"], pa: ["عليه", function (r) { return r.pa; }], wins: ["فوز", function (r) { return r.w; }, "عدد الفوز"], h2h: ["مباشر", function (r) { return r.h2h; }, "المواجهات المباشرة"], season: ["الموسم", function (r) { return r.season; }, "أداء الموسم"] };
+  function tbKeys(st) { var L = E.tbOf(st).filter(function (k) { return TBC[k]; }); return L.concat(["pf", "pa", "diff"].filter(function (k) { return L.indexOf(k) < 0; })); }
+  function tbNote(st) { return "الترتيب: النقاط" + E.tbOf(st).filter(function (k) { return TBC[k]; }).map(function (k) { return "، ثم " + TBC[k][2]; }).join(""); }
   function tableHtml(it, res, S0, T, gi) {
     var q = qualCount(res, S0, gi), title = S0.name + (T.name ? " - " + T.name : "");
     var cols;
@@ -327,9 +331,8 @@
         nc("avg", "المتوسط", function (r) { return r.avg; }), nc("raw", "قبل الاستبعاد", function (r) { return r.raw; }, { def: S0.st.drop > 0 })];
       (S0.gwsList || []).forEach(function (g, j) { cols.push(nc("g" + g, "الجولة " + g, function (r) { return r.per[j]; }, { def: (S0.gwsList.length <= 6) })); });
     } else {
-      cols = [nc("pos", "المركز", function (r) { return r.pos; }), nameCol(), nc("p", "لعب", function (r) { return r.p; }), nc("w", "فوز", function (r) { return r.w; }), nc("d", "تعادل", function (r) { return r.d; }), nc("l", "خسارة", function (r) { return r.l; }),
-        nc("pf", "له", function (r) { return r.pf; }), nc("pa", "عليه", function (r) { return r.pa; }), nc("diff", "الفارق", function (r) { return r.diff; }), nc("pts", "النقاط", function (r) { return r.pts; }),
-        nc("form", "آخر النتايج", function (r) { return r.form.join(""); }, { num: false, def: false, h: function (r) { return '<span class="tm-fm">' + r.form.slice(-5).map(function (x) { return '<i class="' + x + '"></i>'; }).join("") + "</span>"; } })];
+      cols = [nc("pos", "المركز", function (r) { return r.pos; }), nameCol(), nc("p", "لعب", function (r) { return r.p; }), nc("pts", "النقاط", function (r) { return r.pts; })].concat(tbKeys(S0.st).map(function (k) { return nc(k === "wins" ? "w" : k, TBC[k][0], TBC[k][1], k === "h2h" ? { h: function (r) { return r.h2h == null ? "–" : fmt(r.h2h); } } : null); }), E.tbOf(S0.st).indexOf("wins") < 0 ? [nc("w", "فوز", function (r) { return r.w; })] : [], [nc("d", "تعادل", function (r) { return r.d; }), nc("l", "خسارة", function (r) { return r.l; }),
+        nc("form", "آخر النتايج", function (r) { return r.form.join(""); }, { num: false, def: false, h: function (r) { return '<span class="tm-fm">' + r.form.slice(-5).map(function (x) { return '<i class="' + x + '"></i>'; }).join("") + "</span>"; } })]);
     }
     return GRID.render({ key: "tm_" + it.id + "_" + S0.id + "_" + gi, title: title, rows: T.rows, cols: cols, rowKey: function (r) { return r.id; }, idx: false, defSort: function (a, b) { return a.pos - b.pos; },
       act: function (r) { return actAttr(r.id); }, rowCls: function (r) { return q && r.pos <= q ? "tm-q" : ""; } });
@@ -1028,11 +1031,11 @@
     }
     return h + "</div>";
   }
-  function standUpTo(S0, T, gi, no) {
+  function standUpTo(res, S0, T, gi, no) {
     var maxNo = (S0.rounds || []).reduce(function (m, r) { return Math.max(m, r.no); }, 0);
     if (no >= maxNo) return T.rows;
-    var st = S0.st, W = has(st.win) ? Number(st.win) : 3, D = has(st.draw_pts) ? Number(st.draw_pts) : 1, Lz = has(st.loss) ? Number(st.loss) : 0, rows = {}, idx = {};
-    T.rows.forEach(function (r, i) { idx[r.id] = i; rows[r.id] = { id: r.id, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0, diff: 0, pts: num(r.base) + num(r.adj) }; });
+    var st = S0.st, W = has(st.win) ? Number(st.win) : 3, D = has(st.draw_pts) ? Number(st.draw_pts) : 1, Lz = has(st.loss) ? Number(st.loss) : 0, rows = {}, h2h = {}, sd = S0.seeded || [];
+    T.rows.forEach(function (r) { rows[r.id] = { id: r.id, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0, diff: 0, pts: num(r.base) + num(r.adj) }; });
     S0.rounds.forEach(function (rd) {
       if (rd.no > no) return;
       rd.fixtures.forEach(function (f) {
@@ -1042,14 +1045,14 @@
         if (!A || !B) return;
         A.p++; B.p++;
         if (f.sa != null && f.sb != null) { A.pf += f.sa; A.pa += f.sb; B.pf += f.sb; B.pa += f.sa; }
-        if (f.res === "a") { A.w++; B.l++; A.pts += W; B.pts += Lz; } else if (f.res === "b") { B.w++; A.l++; B.pts += W; A.pts += Lz; } else { A.d++; B.d++; A.pts += D; B.pts += D; }
-        A.pts += num(f.xa); B.pts += num(f.xb);
+        var x = num(f.xa), y = num(f.xb), ka = f.a + E.SEP + f.b, kb = f.b + E.SEP + f.a;
+        if (f.res === "a") { A.w++; B.l++; x += W; y += Lz; } else if (f.res === "b") { B.w++; A.l++; y += W; x += Lz; } else { A.d++; B.d++; x += D; y += D; }
+        A.pts += x; B.pts += y; h2h[ka] = num(h2h[ka]) + x; h2h[kb] = num(h2h[kb]) + y;
       });
     });
     var list = Object.keys(rows).map(function (k) { var r = rows[k]; r.pf = rr1(r.pf); r.pa = rr1(r.pa); r.diff = rr1(r.pf - r.pa); r.pts = rr1(r.pts); return r; });
-    list.sort(function (a, b) { return b.pts - a.pts || b.diff - a.diff || b.pf - a.pf || idx[a.id] - idx[b.id]; });
-    list.forEach(function (r, i) { r.pos = i + 1; });
-    return list;
+    /* نفس ترتيب كسر التعادل بتاع المرحلة بالظبط */
+    return E.rankRows(list, E.tbOf(st), h2h, res.ctx.season, function (id) { return sd.indexOf(id); });
   }
   function dRow(f) {
     var A = f.a ? esc(nameOf(f.a)) : "؟", B = f.b ? esc(nameOf(f.b)) : "";
@@ -1073,12 +1076,12 @@
   }
   function panelHtml(it, res, S0, T, gi, rd) {
     var fxs = (rd.fixtures || []).filter(function (f) { return (f.grp == null ? 0 : f.grp) === gi; }), q = qualCount(res, S0, gi), title = T.name || S0.name;
-    var st = standUpTo(S0, T, gi, rd.no);
-    var tb = '<table class="tm-st"><thead><tr><th>#</th><th class="l">' + (it.cfg.mode === "individual" ? "اللاعب" : "الفريق") + "</th><th>لعب</th><th>له</th><th>عليه</th><th>الفارق</th><th>نقاط</th></tr></thead><tbody>" + st.map(function (r) {
+    var st = standUpTo(res, S0, T, gi, rd.no), K = tbKeys(S0.st);
+    var tb = '<table class="tm-st"><thead><tr><th>#</th><th class="l">' + (it.cfg.mode === "individual" ? "اللاعب" : "الفريق") + "</th><th>لعب</th><th>نقاط</th>" + K.map(function (k) { return "<th>" + TBC[k][0] + "</th>"; }).join("") + "</tr></thead><tbody>" + st.map(function (r) {
       var cls = q ? (r.pos <= q ? "g" : "") : (r.pos === 1 ? "y" : ""), sb = subOf(r.id);
-      return '<tr class="' + (isMine(r.id) ? "me" : "") + '"><td><span class="tm-pb ' + cls + '">' + r.pos + '</span></td><td class="l">' + esc(nameOf(r.id)) + (sb ? "<small>" + esc(sb) + "</small>" : "") + "</td><td>" + r.p + "</td><td>" + fmt(r.pf) + "</td><td>" + fmt(r.pa) + "</td><td>" + (r.diff > 0 ? "+" + fmt(r.diff) : fmt(r.diff)) + '</td><td class="pt">' + fmt(r.pts) + "</td></tr>";
+      return '<tr class="' + (isMine(r.id) ? "me" : "") + '"><td><span class="tm-pb ' + cls + '">' + r.pos + '</span></td><td class="l">' + esc(nameOf(r.id)) + (sb ? "<small>" + esc(sb) + "</small>" : "") + "</td><td>" + r.p + '</td><td class="pt">' + fmt(r.pts) + "</td>" + K.map(function (k) { var x = TBC[k][1](r); return "<td>" + (x == null ? "–" : (k === "diff" && x > 0 ? "+" : "") + fmt(x)) + "</td>"; }).join("") + "</tr>";
     }).join("") + "</tbody></table>";
-    return F.card(title + " - " + (rd.name || "الجولة " + rd.no), '<div class="tm-gph"><b>' + esc(title) + "</b><span>" + esc(rd.name || "الجولة " + rd.no) + " · " + esc(gwTxt(rd.gws)) + '</span></div><div class="tm-gpf">' + (fxs.length ? fxs.map(dRow).join("") : '<div class="tm-dn mut" style="text-align:center">مفيش ماتشات في الجولة دي</div>') + '</div><div class="tbl-sc" style="padding:0 10px 10px">' + tb + "</div>", "plus ov-full tm-gp");
+    return F.card(title + " - " + (rd.name || "الجولة " + rd.no), '<div class="tm-gph"><b>' + esc(title) + "</b><span>" + esc(rd.name || "الجولة " + rd.no) + " · " + esc(gwTxt(rd.gws)) + '</span></div><div class="tm-gpf">' + (fxs.length ? fxs.map(dRow).join("") : '<div class="tm-dn mut" style="text-align:center">مفيش ماتشات في الجولة دي</div>') + '</div><div class="tbl-sc" style="padding:0 10px 10px">' + tb + '<div class="tm-hint" style="margin:8px 2px 0">' + esc(tbNote(S0.st)) + (E.tbOf(S0.st).indexOf("h2h") > -1 ? ". «مباشر» = نقاط المواجهات بين المتساويين بس" : "") + "</div></div>", "plus ov-full tm-gp");
   }
   function detailHtml(it, res, S0) {
     if (!S0.rounds.length || !S0.tables.length) return '<div class="empty">لسه مفيش ماتشات في المرحلة دي</div>';

@@ -97,10 +97,19 @@
   /* أزرار القايمة الجانبية (الأدوات) اللي ينفع تتخفي برضو */
   var TOOLS = { fltd: "الفلاتر", syn: "تحديث الأعضاء من الشيت", lnk: "نسخ رابط بالفلاتر", aut: "تحديث لايف تلقائي", skn: "الشكل (نيون، ذهبي، غروب)", tourb: "جولة سريعة في التطبيق", profb: "بروفايلي", fsTgl: "ملء الشاشة" };
   var PERM = {}; try { PERM = JSON.parse(LS.get("fc5_perm") || "{}") || {}; } catch (e) { PERM = {}; }
+  /* الخروج من وضع الأدمن بيمسح المفتاح، فلازم يتطبق فورًا */
+  function isAdm() { return ADMIN && !!adminKey(); }
+  var CK = adminKey();
+  /* أزرار "كل الأقسام" و"المزيد" اللي بتفتح نفس الأدوات */
+  var LACT = { skin: "skn", tour: "tourb", filters: "fltd" };
+  function sweepTools() {
+    $$("#drawer .tl[id]").forEach(function (b) { if (b.id === "pmOpen" ? !isAdm() : TOOLS[b.id] && !allowed("tool:" + b.id)) b.remove(); });
+    $$("[data-lact],[data-ggo]").forEach(function (b) { var id = b.getAttribute("data-ggo") || LACT[b.getAttribute("data-lact")]; if (TOOLS[id] && !allowed("tool:" + id)) b.remove(); });
+  }
   function allowed(tab) {
     if (!tab || tab === "overview") return true;
     var p = PERM[tab]; if (!p) return true;
-    if (ADMIN) return p.a !== 0;
+    if (isAdm()) return p.a !== 0;
     return prof() ? p.m !== 0 : p.v !== 0;
   }
   function loadPerm() {
@@ -123,12 +132,14 @@
     if (!allowed(S.tab)) { F.toast("التبويب ده مقفول دلوقتي"); F.setTab("overview"); return; }
     $$("#drawer [data-tab]").forEach(function (b) { if (!allowed(b.getAttribute("data-tab"))) b.remove(); });
     $$("[data-ltab]").forEach(function (b) { if (!allowed(b.getAttribute("data-ltab"))) b.remove(); });
-    $$("#drawer .tl[id]").forEach(function (b) { if (b.id !== "pmOpen" && TOOLS[b.id] && !allowed("tool:" + b.id)) b.remove(); });
+    sweepTools();
+    var k = adminKey(); if (k !== CK) { CK = k; checkAdmin().then(function () { F.render(); }); }
     var ns = $("#drawer .ns");
-    if (ns && ADMIN && !$("#pmOpen")) { var bt = document.createElement("button"); bt.className = "tl"; bt.id = "pmOpen"; bt.textContent = "🔒 صلاحيات الظهور (أعضاء / زوار / أدمن)"; ns.appendChild(bt); }
+    if (ns && isAdm() && !$("#pmOpen")) { var bt = document.createElement("button"); bt.className = "tl"; bt.id = "pmOpen"; bt.textContent = "🔒 صلاحيات الظهور (أعضاء / زوار / أدمن)"; ns.appendChild(bt); }
     if (ns && !$("#fsTgl") && document.fullscreenEnabled && allowed("tool:fsTgl")) { var f = document.createElement("button"); f.className = "tl"; f.id = "fsTgl"; f.textContent = "⛶ ملء الشاشة"; ns.appendChild(f); }
   }
-  new MutationObserver(function () { $$("[data-ltab]").forEach(function (b) { if (!allowed(b.getAttribute("data-ltab"))) b.remove(); }); }).observe(document.body, { childList: true, subtree: true });
+  /* ui.js بيضيف "الشكل" و"جولة سريعة" بعد الصلاحيات، فالمراقبة هنا هي اللي بتضمن إخفاءهم */
+  new MutationObserver(function () { sweepTools(); $$("[data-ltab]").forEach(function (b) { if (!allowed(b.getAttribute("data-ltab"))) b.remove(); }); }).observe(document.body, { childList: true, subtree: true });
 
   function permModal() {
     rememberTabs();
@@ -157,6 +168,8 @@
     var t = e.target; if (t.closest) {
       var tb = t.closest("[data-tab],[data-ltab]");
       if (tb && !allowed(tb.getAttribute("data-tab") || tb.getAttribute("data-ltab"))) { F.toast("التبويب ده مقفول دلوقتي"); return true; }
+      var tl = t.closest("#drawer .tl[id],[data-lact],[data-ggo]"), ti = tl && (tl.getAttribute("data-ggo") || LACT[tl.getAttribute("data-lact")] || tl.id);
+      if (ti && TOOLS[ti] && !allowed("tool:" + ti)) { F.toast("الخاصية دي مقفولة دلوقتي"); return true; }
       if (t.closest("#pmOpen")) { document.body.classList.remove("dro"); permModal(); return true; }
       if (t.closest("#pmSave")) { permSave(); return true; }
       if (t.closest("#pmClose") || t.id === "pmModal") { var m = $("#pmModal"); if (m) m.remove(); return true; }

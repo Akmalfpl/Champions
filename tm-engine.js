@@ -107,6 +107,27 @@
 
   /* ---------- جدول الترتيب ---------- */
   function newRow(id) { return { id: id, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0, diff: 0, pts: 0, adj: 0, base: 0, form: [] }; }
+  function tbOf(st) { return st.tb && st.tb.length ? st.tb : ["diff", "pf"]; }
+  /* الترتيب: النقاط، وبعدها معايير كسر التعادل بالترتيب اللي في إعدادات المرحلة، وبعدها التصنيف.
+     "المواجهات المباشرة" بتتحسب بين المتساويين بس (فريقين أو أكتر)، وقيمتها بتتحط في r.h2h */
+  function rankRows(rows, tb, h2h, season, seedNo) {
+    rows.forEach(function (r) { r.h2h = null; r.season = r1(num(season && season(r.id))); });
+    function by(L, f, next) {
+      var V = L.map(function (r) { return { r: r, v: num(f(r)) }; }).sort(function (x, y) { return y.v - x.v; }), out = [], i = 0;
+      while (i < V.length) { var j = i; while (j < V.length && V[j].v === V[i].v) j++; out = out.concat(next(V.slice(i, j).map(function (x) { return x.r; }))); i = j; }
+      return out;
+    }
+    function split(L, i) {
+      if (L.length < 2) return L;
+      if (i >= tb.length) return L.slice().sort(function (a, b) { return seedNo(a.id) - seedNo(b.id); });
+      var k = tb[i];
+      if (k === "h2h") L.forEach(function (r) { r.h2h = r1(sum(L.map(function (o) { return o === r ? 0 : num(h2h[r.id + SEP + o.id]); }))); });
+      return by(L, function (r) { return k === "wins" ? r.w : r[k]; }, function (G) { return split(G, i + 1); });
+    }
+    var list = by(rows, function (r) { return r.pts; }, function (G) { return split(G, 0); });
+    list.forEach(function (r, i) { r.pos = i + 1; });
+    return list;
+  }
   function tableOf(cfg, st, ctx, ids, fixtures, seedNo, base) {
     var rows = {}, h2h = {};
     ids.forEach(function (id) { rows[id] = newRow(id); });
@@ -131,20 +152,7 @@
       r.adj = num(cfg.adj && cfg.adj[st.id + "|" + id]); r.base = num(base && base[id]);
       r.pts = r1(r.pts + r.adj + r.base);
     });
-    var tb = (st.tb && st.tb.length) ? st.tb : ["diff", "pf"];
-    var list = ids.map(function (id) { return rows[id]; }).sort(function (a, b) {
-      if (b.pts !== a.pts) return b.pts - a.pts;
-      for (var i = 0; i < tb.length; i++) {
-        var k = tb[i], d = 0;
-        if (k === "diff") d = b.diff - a.diff; else if (k === "pf") d = b.pf - a.pf; else if (k === "wins") d = b.w - a.w;
-        else if (k === "season") d = num(ctx.season && ctx.season(b.id)) - num(ctx.season && ctx.season(a.id));
-        else if (k === "h2h") d = num(h2h[b.id + SEP + a.id]) - num(h2h[a.id + SEP + b.id]);
-        if (d) return d;
-      }
-      return seedNo(a.id) - seedNo(b.id);
-    });
-    list.forEach(function (r, i) { r.pos = i + 1; });
-    return list;
+    return rankRows(ids.map(function (id) { return rows[id]; }), tbOf(st), h2h, ctx.season, seedNo);
   }
 
   /* ---------- لوحة الأفراد / الترتيب التراكمي ---------- */
@@ -505,5 +513,5 @@
   }
   function gwsNeeded(st, n) { return st.type === "ranking" ? slotsNeeded(st, n) : slotsNeeded(st, n) * gprOf(st); }
 
-  return { TYPES: TYPES, GL: GL, compute: compute, leaderboard: leaderboard, slotGws: slotGws, slotsNeeded: slotsNeeded, gwsNeeded: gwsNeeded, shuffle: shuffle, hash: hash, pow2: pow2, seasonSorted: seasonSorted, drawGroups: drawGroups, roundRobin: roundRobin, bracketOrder: bracketOrder };
+  return { TYPES: TYPES, GL: GL, compute: compute, leaderboard: leaderboard, rankRows: rankRows, tbOf: tbOf, SEP: SEP, slotGws: slotGws, slotsNeeded: slotsNeeded, gwsNeeded: gwsNeeded, shuffle: shuffle, hash: hash, pow2: pow2, seasonSorted: seasonSorted, drawGroups: drawGroups, roundRobin: roundRobin, bracketOrder: bracketOrder };
 });

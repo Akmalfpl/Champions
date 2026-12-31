@@ -191,13 +191,17 @@ R.input=(function(prev){return function(e){if(prev)prev(e);ctxFrom(e.target);var
 
 /* ---------- التشغيل ---------- */
 function ovOf(k){return SH[k]?JSON.stringify({mode:"shock",captainId:null,multiplier:SH[k]}):null}
+/* المقارنات اللي جوه البطولات: من غير كابتن تلقائي خالص */
+var NOCAP={mode:"none",captainId:null,multiplier:2};
 function run(save,auto){
   var c0=C;
   C.busy=true;C.err="";F.render();var q={api:"cmp",t1:C.t1,t2:C.t2};
   if(save){q.save=1;q.c1=JSON.stringify(cap[1]);q.c2=JSON.stringify(cap[2])}
   else{
     var AU=auto?JSON.stringify({mode:"auto",captainId:null,multiplier:2}):null;
-    var ovI=function(i,k){var s=ovOf(k);if(s)return s;var o=!C.capUser&&C.capOv&&C.capOv[i];return o?JSON.stringify(o):AU};
+    var emb=C!==MAINC&&!C.capUser,ovI=function(i,k){
+      if(emb)return JSON.stringify((C.capOv&&C.capOv[i])||NOCAP);
+      var s=ovOf(k);if(s)return s;var o=!C.capUser&&C.capOv&&C.capOv[i];return o?JSON.stringify(o):AU};
     var a=ovI(1,C.t1),b=ovI(2,C.t2);if(a)q.c1=a;if(b)q.c2=b}
   var job=C.mode==="m"?new Promise(function(res){res(memberR())}):apiR(q);
   return job.then(function(r){C=c0;C.busy=false;
@@ -215,7 +219,7 @@ function start(){
   apiR({api:"prep",t1:C.t1,t2:C.t2}).then(function(p){C=c0;C.busy=false;if(!p||p.error||!p.team1||!p.team2){C.err=(p&&(p.error||p.message))||"تعذّر تجهيز المقارنة";toast(C.err);F.render();return}C.prep=p;
     if(p.team1.needsCaptain||p.team2.needsCaptain){F.render();openCap()}else run(false)}).catch(function(){C=c0;C.busy=false;C.err="حصل خطأ في تجهيز المقارنة أو السيرفر اتأخر";toast(C.err);F.render()})}
 function openCap(){
-  var p=C.prep;[1,2].forEach(function(i){var s=p["team"+i].saved||{mode:"auto",captainId:null,multiplier:2},k=i===1?C.t1:C.t2;cap[i]={mode:s.mode||"auto",captainId:s.captainId||null,multiplier:Number(s.multiplier)===3?3:2};if(SH[k])cap[i]={mode:"shock",captainId:null,multiplier:SH[k]};else if(!C.capUser&&C.capOv&&C.capOv[i])cap[i]={mode:"manual",captainId:C.capOv[i].captainId,multiplier:C.capOv[i].multiplier}});
+  var p=C.prep;[1,2].forEach(function(i){var s=p["team"+i].saved||{mode:"auto",captainId:null,multiplier:2},k=i===1?C.t1:C.t2;cap[i]={mode:s.mode||"auto",captainId:s.captainId||null,multiplier:Number(s.multiplier)===3?3:2};if(C!==MAINC&&!C.capUser){var e=(C.capOv&&C.capOv[i])||NOCAP;cap[i]={mode:e.mode,captainId:e.captainId,multiplier:e.multiplier}}else if(SH[k])cap[i]={mode:"shock",captainId:null,multiplier:SH[k]}});
   ct=1;paintCap(true)}
 function paintCap(first){
   var p=C.prep,c=cap[ct],t=p["team"+ct],on=function(m,id){return c.mode===m&&(m!=="manual"||String(c.captainId)===String(id))};
@@ -300,8 +304,11 @@ function capOvFor(p){
     var out={1:null,2:null};
     [1,2].forEach(function(i){var t=p["team"+i],L=map[t.name]||[],ids={};(t.members||[]).forEach(function(m){ids[String(m.id)]=1});
       var hit=L.filter(function(x){return ids[x.entryId]})[0];
-      if(hit)out[i]={mode:"manual",captainId:hit.entryId,multiplier:hit.mult}});
-    return out[1]||out[2]?out:null}).catch(function(){return null})}
+      if(hit)out[i]={mode:"manual",captainId:hit.entryId,multiplier:hit.mult};
+      else{ /* علامة الكابتن اليدوية في ورقة "الأعضاء" (لنفس الجولة المعروضة) */
+        var mk=S.D&&Number(p.gameweek||S.gw)===Number(S.gw)?S.D.members.filter(function(m){return m.team===t.name&&m.manualCap&&!m.capAuto&&m.capMult>1&&ids[String(m.entryId)]})[0]:null;
+        out[i]=mk?{mode:"manual",captainId:String(mk.entryId),multiplier:Number(mk.capMult)===3?3:2}:NOCAP}});
+    return out}).catch(function(){return null})}
 function autoRun(){
   if(C.busy||C.RS||C.err||!C.t1||!C.t2||C.t1===C.t2||!S.D)return;
   var c0=C,key=tkeyOf(C);
@@ -312,10 +319,10 @@ function autoRun(){
     if(!p||p.error||!p.team1||!p.team2){C.err=(p&&(p.error||p.message))||"تعذّر تجهيز المقارنة";F.render();return}
     C.prep=p;
     if(C!==MAINC){
-      /* المقارنة المدمجة في البطولات: الكابتن = اللي التيم اختاره في "كبتنة التيمات" للجولة دي، ولو ماكبتنش بنرجع للتلقائي (أقل صافي) */
+      /* المقارنة المدمجة في البطولات: الكابتن = اللي التيم اختاره في "كبتنة التيمات" للجولة دي، ولو ماكبتنش فمفيش كابتن (من غير تلقائي) */
       C.busy=true;F.render();
       return capOvFor(p).then(function(ov){C=c0;C.busy=false;C.capOv=ov;C.capGwSeen=p.gameweek||S.gw;
-        run(false,!!(p.team1.needsCaptain||p.team2.needsCaptain))})}
+        run(false)})}
     if(p.team1.needsCaptain||p.team2.needsCaptain){F.render();return}
     run(false)}).catch(function(){C=c0;C.busy=false;C.err="تعذّر الاتصال بالسيرفر أو اتأخر";F.render()})}
 var _raC=R.afterRender;R.afterRender=function(){if(_raC)_raC();
