@@ -8,6 +8,7 @@
   var F = window.__fc; if (!F) return;
   var R = F.R, S = F.S, $ = F.$, $$ = F.$$, esc = F.esc, act = F.act, root = document.documentElement;
   function on() { return root.getAttribute("data-skin") === "glass"; }
+  function stad() { return root.getAttribute("data-look") === "stad"; } /* شكل "ليلة الماتش": ألوانه في stad.css */
   function prof() { try { var p = JSON.parse(localStorage.getItem("fc5_profile") || "null"); return p && p.team && p.entryId ? p : null; } catch (e) { return null; } }
   function myM() { var p = prof(); return p && S.D ? S.D.members.filter(function (x) { return String(x.entryId) === String(p.entryId); })[0] : null; }
   function n1(x) { return Math.round((Number(x) || 0) * 10) / 10; }
@@ -33,10 +34,10 @@
   /* ---------- الأقسام ---------- */
   var HUBS = [
     { id: "home", n: "الرئيسية", i: I.home, t: [["overview", "الرئيسية"]] },
-    { id: "gw", n: "الجولة", i: I.gw, f: 1, t: [["teams", "التيمات"], ["members", "الأعضاء"], ["players", "اللاعيبة"], ["round", "الملخص"], ["transfers", "التحويلات"], ["plus", "التحليلات"]] },
+    { id: "gw", n: "الجولة", i: I.gw, f: 1, t: [["teams", "التيمات"], ["members", "الأعضاء"], ["players", "اللاعيبة"], ["round", "الملخص"], ["transfers", "التحويلات"], ["plus", "التحليلات"], ["fdr", "الصعوبة"]] },
     { id: "cup", n: "البطولات", i: I.cup, t: [["tournaments", "البطولات"]] },
     { id: "vs", n: "المقارنة", i: I.vs, t: [["cmp", "المقارنة"]] },
-    { id: "more", n: "المزيد", i: I.more, f: 1, t: [["captain", "الكبتنة"], ["season_t", "تيمات الموسم"], ["season_m", "أفراد الموسم"]] }
+    { id: "more", n: "المزيد", i: I.more, f: 1, t: [["captain", "الكبتنة"], ["season_t", "تيمات الموسم"], ["season_m", "أفراد الموسم"], ["prices", "الأسعار"], ["cards", "كروت للنشر"]] }
   ];
   function dBtn(id) { return $$("#drawer [data-tab]").filter(function (b) { return b.getAttribute("data-tab") === id; })[0]; }
   function hid(b) { return !b || b.hidden || b.style.display === "none"; }
@@ -84,20 +85,34 @@
   function listHtml(T, i) {
     /* أول 6، ولو تيمك بعدهم بيتضاف في الآخر */
     var idx = T.map(function (x, j) { return j; }).slice(0, 6); if (i > 5) idx.push(i);
+    if (stad()) {
+      var top = Math.max(1, T[0].net);
+      return '<div class="cd gl" data-t="ترتيب التيمات"><div class="hdb"><b>ترتيب التيمات</b><button type="button" data-tab="teams">كل التيمات (' + T.length + ")</button>" + F.cam("ترتيب التيمات") + "</div>" + idx.map(function (j) { return '<button type="button" class="r"' + act("t", T[j].team) + '><span class="n">' + rankOf(T, T[j]) + "</span>" + crest(T[j].team, 30) + "<b>" + esc(T[j].team) + '<span class="tbx"><i style="width:' + Math.max(0, Math.min(100, T[j].net / top * 100)).toFixed(1) + '%"></i></span></b><b class="n">' + n1(T[j].net) + "</b></button>"; }).join("") + "</div>";
+    }
     return '<div class="cd gl" data-t="ترتيب التيمات">' + idx.map(function (j) { return '<button type="button"' + act("t", T[j].team) + '><span class="n">' + rankOf(T, T[j]) + "</span>" + crest(T[j].team, 29) + "<b>" + esc(T[j].team) + '</b><b class="n">' + n1(T[j].net) + "</b></button>"; }).join("") +
       (idx.length < T.length ? '<button type="button" class="all" data-tab="teams">كل التيمات (' + T.length + ")</button>" : "") + "</div>";
   }
+  /* عدّاد الديدلاين */
+  function dlParts(t) { var s = Math.max(0, Math.floor((t - Date.now()) / 1000)); return [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60].map(function (x) { return (x < 10 ? "0" : "") + x; }); }
+  function dlHtml() {
+    var t = Number(S.D.nextDeadline) || 0; if (t <= Date.now()) return ""; var N = ["يوم", "ساعة", "دقيقة", "ثانية"];
+    return '<div class="dlx"><span><i></i>ديدلاين الجولة ' + (S.D.nextGw || "") + '</span><div class="dlc" data-dl="' + t + '" role="timer">' + dlParts(t).map(function (x, i) { return '<span><b class="n">' + x + "</b>" + N[i] + "</span>"; }).join("") + "</div></div>";
+  }
+  setInterval(function () { var e = document.hidden ? null : $("#view .dlc"); if (!e) return; var p = dlParts(Number(e.getAttribute("data-dl"))); $$("b", e).forEach(function (b, i) { if (b.textContent !== p[i]) b.textContent = p[i]; }); }, 1000);
   function home() {
     if (!S.D) return '<div class="cd" style="margin-top:6px">بيحمّل الجولة...</div>';
     var wm = F.WM(), T = F.teamAgg(wm), p = prof(), m = myM(), h = "", i = p ? T.map(function (t) { return t.team; }).indexOf(p.team) : -1;
     if (!T.length) return '<div class="empty">مفيش أعضاء بالفلاتر دي. غيّرها من زرار الفلاتر في صفحة الجولة.</div>';
     var me = T[i > -1 ? i : 0], lead = T[0], r = rankOf(T, me), sec = T.filter(function (t) { return t !== me; })[0], w = lead.net > 0 ? Math.max(0, Math.min(1, me.net / lead.net)) : 0;
     var line = r > 1 ? "المركز " + r + " من " + T.length + "، وفاضل " + (i > -1 ? "لكم " : "") + pts(lead.net - me.net) + " على الصدارة" : !sec ? "المركز الأول" : sec.net === me.net ? "متعادلين في الصدارة مع " + sec.team : "في الصدارة بفرق " + pts(me.net - sec.net) + " عن " + sec.team;
+    if (stad()) h += '<div class="stb">' + dlHtml();
     h += '<div class="cd hr1" data-t="' + esc(me.team) + '"' + act("t", me.team) + '><div class="hrr"><svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true"><circle cx="84" cy="84" r="72" fill="none" style="stroke:var(--trk)" stroke-width="16"/><circle cx="84" cy="84" r="72" fill="none" style="stroke:var(--ring)" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (w * 452.4).toFixed(1) + ' 460" transform="rotate(-90 84 84)"/></svg><div><b class="n">' + n1(me.net) + "</b>" + (r > 1 ? "من " + n1(lead.net) : "نقطة") + '</div></div><div class="hrt">' + crest(me.team, 44) + "<b>" + esc(me.team) + "</b><span>" + esc(line) + "</span></div></div>";
+    if (stad()) h += "</div>";
     var st = F.ownership(wm), tc = Object.keys(st).map(function (k) { return st[k]; }).filter(function (s) { return s.cap; }).sort(function (a, b) { return b.cap - a.cap; })[0], cn = tc ? F.P(tc.id).n : "-";
     var capT = '<button type="button"' + (tc ? act("p", tc.id) : "") + '><b class="' + (cn.length > 6 ? "sm" : "") + '">' + esc(cn) + "</b>أكتر كابتن</button>";
     if (m) h += '<div class="h3t"><button type="button" class="p1"' + act("m", m.uid) + '><b class="n">' + n1(m.d.net) + '</b>نقاطك وتشكيلتك</button><button type="button" data-tab="members"><b class="n">' + (1 + S.D.members.filter(function (x) { return x.d.net > m.d.net; }).length) + "</b>ترتيبك من " + S.D.members.length + "</button>" + capT + "</div>";
     else h += '<button type="button" class="hcp" data-gpx="profb"><i>' + svg(I.me, 26) + "</i><span><b>اختار تيمك واسمك</b><small>عشان تشوف نقاطك وتشكيلتك هنا</small></span></button>";
+    if (F.X) h += F.X.check() + F.X.matches();
     h += listHtml(T, i);
     if (ok("captain")) {
       var ms = S.D.nextDeadline ? S.D.nextDeadline - Date.now() : 0, d = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5);
@@ -173,7 +188,7 @@
     var p = prof(), used = {}, row = function (a, n, s) { return '<button type="button" ' + a + "><span>" + esc(n) + (s ? "<small>" + esc(s) + "</small>" : "") + "</span>" + svg(I.l, 18) + "</button>"; };
     HUBS.forEach(function (h) { h.t.forEach(function (t) { used[t[0]] = 1; }); });
     var h = '<button type="button" class="ac1" data-ggo="profb">' + (p ? crest(p.team, 50) : svg(I.me, 40)) + "<span><b>" + esc(p ? p.person : "زائر") + "</b><small>" + (p ? "تيم " + esc(p.team) + "، دوس للتغيير" : "دوس واختار تيمك واسمك") + "</small></span></button>";
-    var big = tabsOf(HUBS[4]).map(function (t) { return [t.id, t.n, t.id === "captain" ? I.cap : I.gw]; }).concat(ok("plus") ? [["plus", "التحليلات", "M4 17l5-6 4 3 7-9M20 5v5M20 5h-5"]] : []);
+    var big = tabsOf(HUBS[4]).map(function (t) { return [t.id, t.n, { captain: I.cap, prices: "M4 8h13l-3-3M20 16H7l3 3", cards: "M5 4h14v16H5zM5 15l4-4 4 4 3-3 3 3" }[t.id] || I.gw]; }).concat(ok("plus") ? [["plus", "التحليلات", "M4 17l5-6 4 3 7-9M20 5v5M20 5h-5"]] : []);
     h += '<div class="ac2">' + big.map(function (t) { return '<button type="button" data-ggt="' + t[0] + '">' + svg(t[2], 25) + esc(t[1]) + "</button>"; }).join("") + "</div>";
     h += '<div class="sec">الإضاءة</div><div class="sg"><button type="button" data-gth="light" class="' + (S.theme !== "dark" ? "on" : "") + '">فاتح</button><button type="button" data-gth="dark" class="' + (S.theme === "dark" ? "on" : "") + '">غامق</button></div>';
     var more = R.tabs.filter(function (t) { return !used[t.id] && ok(t.id); });
@@ -217,7 +232,7 @@
     } catch (e) { console.error(e); }
   };
   if (window.MutationObserver) {
-    new MutationObserver(function () { F.render(); }).observe(root, { attributes: true, attributeFilter: ["data-skin"] });
+    new MutationObserver(function () { F.render(); }).observe(root, { attributes: true, attributeFilter: ["data-skin", "data-look"] });
     var w8 = 0; new MutationObserver(function () { if (!w8) w8 = setTimeout(function () { w8 = 0; paint(); }, 60); }).observe($("#drawer"), { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "hidden"] });
   }
   F.render();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F2F5FA">
+<meta name="theme-color" content="#07122B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preload" as="image" href="logo.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Akmal Fpl</title>
+<title>Game Of Fantasy</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--r:16px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--ng:#FF8A6B}
@@ -243,11 +243,13 @@ table.gt{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 .fc-brand{display:flex;align-items:center;gap:12px;padding:6px 10px 14px}.fc-brand img{width:46px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(255,150,40,.3))}.fc-brand b{display:block;font-size:15px;font-weight:600}.fc-brand small{color:var(--mu);font-size:12px}
 </style>
 <link rel="stylesheet" href="glass.css">
-<script>/* الشكل والإضاءة بيتحددوا قبل أول رسمة، عشان شاشة الدخول تطلع بنفس الشكل. "زجاج ملوّن" بيتفعّل مرة واحدة عند كل الناس */
-(function(){try{var L=localStorage,d=document.documentElement;if(!L.getItem("fc5_glass1")){L.setItem("fc5_glass1","1");L.setItem("fc5_skin","glass")}var k=L.getItem("fc5_skin")||"glass",s=null;try{s=JSON.parse(L.getItem("fc5_app_v1")||"null")}catch(e){}if(k!=="classic")d.setAttribute("data-skin",k);d.setAttribute("data-theme",s&&s.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"))}catch(e){}})()</script>
+<link rel="stylesheet" href="stad.css">
+<link rel="stylesheet" href="extras.css">
+<script>/* الشكل والإضاءة بيتحددوا قبل أول رسمة، عشان شاشة الدخول تطلع بنفس الشكل. "ليلة الماتش" بيتفعّل مرة واحدة عند كل الناس، وهو نفس تنقّل "زجاج ملوّن" بألوان stad.css */
+(function(){try{var L=localStorage,d=document.documentElement;if(!L.getItem("fc5_stad1")){L.setItem("fc5_stad1","1");L.setItem("fc5_skin","stad")}var k=L.getItem("fc5_skin")||"stad",s=null;try{s=JSON.parse(L.getItem("fc5_app_v1")||"null")}catch(e){}if(k==="stad"){d.setAttribute("data-look","stad");k="glass"}if(k!=="classic")d.setAttribute("data-skin",k);d.setAttribute("data-theme",s&&s.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"))}catch(e){}})()</script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-w"><i class="sp-ring"></i><i class="sp-ring b"></i><img class="sp-logo" src="logo.png" alt=""></div><div class="sp-t">Akmal Fpl</div><div class="sp-bar"><i></i></div></div>
+<div id="splash" aria-hidden="true"><div class="sp-w"><i class="sp-ring"></i><i class="sp-ring b"></i><img class="sp-logo" src="logo.png" alt=""></div><div class="sp-t">Game Of Fantasy</div><div class="sp-bar"><i></i></div></div>
 <script>window.__spT0=Date.now();setTimeout(function(){var s=document.getElementById("splash");if(s&&!window.__spKeep)s.classList.add("out")},9000)</script>
 <header class="bar"><button class="ib" id="mn" aria-label="القائمة"></button><h1 id="ttl">الملخص</h1><button class="ib" id="sr" aria-label="بحث"></button><button class="ib" id="cp" aria-label="تصوير الصفحة"></button></header>
 <div class="ctx" id="ctx"></div>
@@ -276,7 +278,7 @@ try{var _h=location.hash.match(/#s=([A-Za-z0-9_-]+)/);if(_h){var _j=JSON.parse(d
 if(!_s||!_s.theme)S.theme=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";
 function save(){try{localStorage.setItem(SK,JSON.stringify({tab:S.tab,theme:S.theme,acc:S.acc,gw:S.gw,F:S.F,sort:S.sort}))}catch(e){}}
 function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;$("#toasts").appendChild(d);setTimeout(function(){d.remove()},3200)}
-function look(){var h=document.documentElement;h.setAttribute("data-theme",S.theme);var a=ACC[S.acc]||ACC.lime;h.style.setProperty("--ac",a[0]);h.style.setProperty("--act",S.theme==="dark"?a[0]:a[1]);var m=$('meta[name="theme-color"]');if(m)m.setAttribute("content",h.getAttribute("data-skin")==="glass"?(S.theme==="dark"?"#0C1826":"#F2F5FA"):S.theme==="dark"?"#0B0F19":"#F3F5FA")}
+function look(){var h=document.documentElement;h.setAttribute("data-theme",S.theme);var a=ACC[S.acc]||ACC.lime;h.style.setProperty("--ac",a[0]);h.style.setProperty("--act",S.theme==="dark"?a[0]:a[1]);var m=$('meta[name="theme-color"]');if(m)m.setAttribute("content",h.getAttribute("data-look")==="stad"?"#07122B":h.getAttribute("data-skin")==="glass"?(S.theme==="dark"?"#0C1826":"#F2F5FA"):S.theme==="dark"?"#0B0F19":"#F3F5FA")}
 
 /* ===== البيانات ===== */
 var R={hooks:{afterLoad:[],afterLive:[],beforeLive:[]},views:{},tabs:[],main:[],filters:[]};S.WI={};
@@ -417,7 +419,7 @@ function vEmbed(t){return'<iframe class="embed" src="'+esc(t.url)+'" title="'+es
 function rowsPitch(m){
   var d=m.d,by=function(p){return d.xi.filter(function(x){return P(x.id).pos===p})};
   var pc=function(x){var b=x.mult>=2?'<u class="bg">'+(x.mult===3?"TC":"C")+"</u>":(x.vice&&x.mult<2?'<u class="bg v">V</u>':"");var s=x.subIn?'<u class="bg i">↑</u>':x.subOut?'<u class="bg o">↓</u>':"";
-    return'<button class="p '+(x.st==="dnp"?"dnp":"")+'"'+act("p",x.id)+">"+b+s+av(x.id,42)+'<span class="nm">'+esc(P(x.id).n)+'</span><em class="n">'+(x.pts==null?P(x.id).price.toFixed(1):x.inXI?x.pts*Math.max(x.mult,1):x.pts)+"</em></button>"};
+    return'<button class="p '+(x.st==="dnp"?"dnp":"")+(x.mult>=2?" cap":"")+'"'+act("p",x.id)+">"+b+s+av(x.id,42)+'<span class="nm">'+esc(P(x.id).n)+'</span><em class="n">'+(x.pts==null?P(x.id).price.toFixed(1):x.inXI?x.pts*Math.max(x.mult,1):x.pts)+"</em></button>"};
   return'<div class="pitch">'+["GKP","DEF","MID","FWD"].map(function(p){return'<div class="pr">'+by(p).map(pc).join("")+"</div>"}).join("")+"</div>"+(d.bn.length?'<div class="bn"><div class="pr">'+d.bn.map(pc).join("")+"</div></div>":"")}
 function openMember(uid){
   var m=S.D.members.find(function(x){return x.uid===uid});if(!m)return;var d=m.d,rank=1+S.D.members.filter(function(x){return x.d.net>d.net}).length;
@@ -430,7 +432,9 @@ function openMember(uid){
       var g=S.D.live?sgn(num(pPts(x[0]))-num(pPts(x[1]))):"";
       tr+='<div class="row"><div class="grow act"'+act("p",x[0])+'><b class="up">'+esc(P(x[0]).n)+'</b><small>بدل '+esc(P(x[1]).n)+'</small></div><b class="n">'+g+'</b></div>'})}
   var stats='<div class="hs"><div><b class="n">'+rank+'</b><small>الترتيب</small></div><div><b class="n">'+d.net+'</b><small>الصافي</small></div><div><b class="n">'+m.cost+'</b><small>السوالب</small></div><div><b class="n">'+d.benchPts+'</b><small>الدكة</small></div></div>';
-  push(m.person+" - "+m.team,stats+rowsPitch(m)+'<div class="mut" style="margin-top:10px;line-height:1.9">'+(notes||"مفيش تبديلات أو تغيير كابتن لحد دلوقتي.")+'</div>'+tr)}
+  var ex=R.memberExtra?R.memberExtra(m):{};
+  if(ex.top)stats='<div class="hs"><div><b class="n">'+d.points+'</b><small>النقاط</small></div><div><b class="n">'+m.cost+'</b><small>السوالب</small></div><div><b class="n">'+d.benchPts+'</b><small>الدكة</small></div><div><b class="n">'+(S.D.live?d.left:"-")+'</b><small>لسه هيلعبوا</small></div></div>';
+  push(m.person+" - "+m.team,(ex.top||"")+stats+rowsPitch(m)+'<div class="mut" style="margin-top:10px;line-height:1.9">'+(notes||"مفيش تبديلات أو تغيير كابتن لحد دلوقتي.")+'</div>'+tr+(ex.end||""))}
 function openTeam(t){
   var R=teamAgg(WM()).find(function(x){return x.team===t});if(!R)return;
   push("تيم "+t,'<div class="hs"><div><b class="n">'+R.net+"</b><small>الصافي</small></div><div><b class=\"n\">"+R.pts+"</b><small>النقاط</small></div><div><b class=\"n\">"+R.cost+"</b><small>السوالب</small></div><div><b class=\"n\">"+R.left+"</b><small>لسه</small></div></div>"+R.ms.slice().sort(function(a,b){return b.d.net-a.d.net}).map(function(m,i){return'<div class="cd act"'+act("m",m.uid)+'><div style="display:flex;align-items:center;gap:12px"><span class="rk n">'+(i+1)+'</span><div style="flex:1"><b>'+esc(m.person)+"</b>"+(m.isCaptain&&m.capMult>1&&S.F.capTeam?' <span class="chip ac">كابتن ×'+m.capMult+"</span>":"")+"</div>"+'<b class="n" style="font-size:20px">'+m.d.net+"</b></div></div>"}).join(""))}
@@ -538,6 +542,7 @@ function capture(el,title){
   $("#md").innerHTML='<div class="mh">صورة<button class="ib f" id="mx" aria-label="قفل">'+ic("close")+'</button></div><div class="pv" id="pv"><span class="mut">بيجهّز الصورة...</span></div><div class="sg" id="fm"><button class="on" data-f="n">عادي</button><button data-f="s">ستوري</button></div><div class="tg"><span>عنوان فوق الصورة</span><button class="sw on" id="tt" aria-label="عنوان"></button></div><label class="sr" id="ttw"><input id="tti" type="text" maxlength="120" dir="auto" autocomplete="off" enterkeyhint="done" aria-label="عنوان الصورة" placeholder="اكتب عنوانك، أو سيبه: '+esc(title)+'" style="font-size:16px"></label><div class="tg"><span>خلفية بيضاء</span><button class="sw" id="wb" aria-label="خلفية بيضاء"></button></div><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px"><button class="btn b1" id="dl">تحميل الصورة</button><button class="btn b2" id="shr">مشاركة</button></div>';
   $("#modal").classList.add("show");
   var url=null,st={f:"n",t:true,w:false,c:""},seq=0,tmr=0;
+  if(el.matches&&el.matches(".gcd")){st.t=false;$("#tt").classList.remove("on");$("#ttw").style.display="none"}
   var ttl=function(){return st.c.trim()||title};
   var fail=function(msg){$("#pv").innerHTML='<span class="mut">'+esc(msg||"تعذّر إنشاء الصورة")+'<br><button class="btn b2" id="rtry" style="margin-top:10px">حاول تاني</button></span>';var r=$("#rtry");if(r)r.onclick=function(){run()}};
   var run=function(){
@@ -548,7 +553,7 @@ function capture(el,title){
       var w=document.createElement("div"),wide=(el.matches&&el.matches(".tw,.tm-br"))||!!el.querySelector("table.gt,table.tm-st,table.mini-t,.tw,.tm-br");
       w.className="shotw"+(st.f==="s"?" story":"")+(wide?" wide":"");
       if(st.w){w.setAttribute("data-theme","light");w.style.cssText+="background:#fff;color:#101626"}else w.setAttribute("data-theme",S.theme);
-      w.innerHTML=(st.t?'<h2 dir="auto">'+esc(ttl())+"</h2>":"")+el.outerHTML+'<div class="ft2"><span> Akmal Fpl - الجولة '+S.gw+"</span><span>"+new Date().toLocaleString("ar-EG")+"</span></div>";
+      w.innerHTML=(st.t?'<h2 dir="auto">'+esc(ttl())+"</h2>":"")+el.outerHTML+'<div class="ft2"><span> Game Of Fantasy - الجولة '+S.gw+"</span><span>"+new Date().toLocaleString("ar-EG")+"</span></div>";
       $$(".cam,.ib,.scam,.tm-cam,[data-noshot]",w).forEach(function(x){x.remove()});
       $$("[hidden]",w).forEach(function(x){x.remove()});
       $$("script,iframe,video",w).forEach(function(x){x.remove()});
@@ -582,7 +587,7 @@ function capture(el,title){
 /* ===== الهيدر والقائمة والرسم ===== */
 function drawer(){
   var tabs=CFG.TABS||[],onS=(S.tab in NAMES)||R.tabs.some(function(t){return t.id===S.tab});
-  $("#drawer").innerHTML='<div class="dh"><span class="mk">'+ic("stats")+'</span><span style="flex:1">Akmal Fpl</span><button class="ib f" data-close aria-label="قفل">'+ic("close")+'</button></div><div class="ns"><div class="gp">التبويبات</div>'+
+  $("#drawer").innerHTML='<div class="dh"><span class="mk">'+ic("stats")+'</span><span style="flex:1">Game Of Fantasy</span><button class="ib f" data-close aria-label="قفل">'+ic("close")+'</button></div><div class="ns"><div class="gp">التبويبات</div>'+
    '<button class="tb '+(onS?"on":"")+'" data-tab="overview"><i>'+ic("stats")+'</i><span>شويه احصائيات<small>مسابقتي</small></span>'+ic("cd",18)+"</button>"+
    '<div class="sub">'+SUBS.concat(R.tabs.map(function(t){return[t.id,t.name]})).map(function(s){var cnt=S.D?{transfers:S.D.members.reduce(function(a,m){return a+m.transfers.length},0),teams:new Set(S.D.members.map(function(m){return m.team})).size,members:S.D.members.length,players:Object.keys(S.D.players).length}[s[0]]:"";return'<button data-tab="'+s[0]+'" class="'+(S.tab===s[0]?"on":"")+'">'+s[1]+(cnt?'<em class="n">'+cnt+"</em>":"")+"</button>"}).join("")+"</div>"+
    R.main.map(function(t){return'<button class="tb '+(S.tab===t.id?"on":"")+'" data-tab="'+t.id+'"><i>'+ic(t.icon||"swap")+"</i><span>"+esc(t.name)+"<small>"+esc(t.sub||"")+"</small></span>"+ic("cl",18)+"</button>"}).join("")+
@@ -691,6 +696,7 @@ window.__fc={backTab:backTab,R:R,S:S,P:P,pPts:pPts,pStat:pStat,isPlayed:isPlayed
 <script src="trials.js"></script>
 <script src="crests.js"></script>
 <script src="ui.js"></script>
+<script src="extras.js"></script>
 <script src="glass.js"></script>
 </body>
 </html>

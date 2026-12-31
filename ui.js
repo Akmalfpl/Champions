@@ -16,6 +16,7 @@
 
   /* ---------- الأشكال ---------- */
   var SKINS = {
+    stad: { name: "ليلة الماتش", sub: "كحلي وأخضر وكروت بيضا (فاتح وغامق)", mode: null, acc: null, sw: ["#07122B", "#00E676", "#0EA5E9"] },
     glass: { name: "زجاج ملوّن", sub: "كروت شفافة وألوان هادية (فاتح وغامق)", mode: null, acc: null, sw: ["#8FE3D4", "#FFC2A6", "#A9C8FF"] },
     classic: { name: "كلاسيك", sub: "الشكل الحالي", mode: null, acc: null, sw: ["#0B0F19", "#121826", "#5EEAD4"] },
     neon: { name: "نيون زجاجي", sub: "داكن بتوهّج", mode: "dark", acc: "#B8F34B", sw: ["#0A0E18", "#162040", "#B8F34B"] },
@@ -23,10 +24,10 @@
     sunset: { name: "غروب متدرج", sub: "فاتح بألوان دافية", mode: "light", acc: "#F0467A", sw: ["#FFF7F3", "#FCEEF2", "#F0467A"] },
     pitch: { name: "ملعب فاتح", sub: "أخضر نضيف", mode: "light", acc: "#16A34A", sw: ["#F2F6F1", "#E9F1E8", "#22A35A"] }
   };
-  function applySkin(k) { if (!SKINS[k]) k = "classic"; if (k === "classic") root.removeAttribute("data-skin"); else root.setAttribute("data-skin", k); }
+  function applySkin(k) { if (!SKINS[k]) k = "classic"; if (k === "stad") { root.setAttribute("data-look", "stad"); k = "glass"; } else root.removeAttribute("data-look"); if (k === "classic") root.removeAttribute("data-skin"); else root.setAttribute("data-skin", k); }
   /* الشكل الافتراضي: زجاج ملوّن (التفعيل لأول مرة في <head> بتاع index.html) */
   var FIRST_SKIN = false;
-  applySkin(LS.get("fc5_skin") || "glass");
+  applySkin(LS.get("fc5_skin") || "stad");
 
   function hex(c) { var m = /^#?([0-9a-f]{6})$/i.exec((c || "").trim()); if (!m) return null; var n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
   function nearestAccent(target) {
@@ -272,7 +273,7 @@
     F.push("كل الأقسام", h, "launcher");
   }
   function openSkins() {
-    var cur = LS.get("fc5_skin") || "glass";
+    var cur = LS.get("fc5_skin") || "stad";
     var h = '<p class="mut" style="margin:6px 4px 0">اختار الشكل اللي يريحك. الدارك واللايت والألوان لسه شغالين من القايمة.</p>';
     Object.keys(SKINS).forEach(function (k) {
       var s = SKINS[k];
