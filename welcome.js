@@ -246,7 +246,7 @@
   function initial(n) { return esc(String(n || "؟").trim().charAt(0) || "؟"); }
 
   function stageProfile(g, canGuest) {
-    g.innerHTML = '<div class="gt-c"><h2>أهلاً بيك في Akmal Fantasy</h2><p>اختار تيمك وشخصك الأول، علشان نظبطلك التطبيق ونسجّل دخولك.</p>' + formHtml("gtOk") +
+    g.innerHTML = '<div class="gt-c"><h2>أهلاً بيك في Game Of Fantasy</h2><p>اختار تيمك وشخصك الأول، علشان نظبطلك التطبيق ونسجّل دخولك.</p>' + formHtml("gtOk") +
       '<button class="gt-skip" id="gtSkip">ادخل كزائر</button></div>';
   }
   function stagePray(g, p) {
@@ -254,7 +254,13 @@
       '<button class="gt-link" id="gtChange">مش إنت؟ غيّر البروفايل</button></div>';
   }
   function stageOffline(g) {
-    g.innerHTML = '<div class="gt-c"><h2>مفيش اتصال بالبيانات</h2><p>تأكد من الإنترنت، وبعدين جرّب تاني.</p><button class="gt-go" id="gtRetry">جرّب تاني</button><button class="gt-skip" id="gtSkip">ادخل على أي حال</button></div>';
+    /* السبب الحقيقي بدل "مفيش نت" دايمًا */
+    var h = "البيانات لسه بتتحمّل", t = "أول تحميل ممكن ياخد شوية. استنى لحظات ودوس جرّب تاني.", syn = false, er = S.lerr;
+    if (!F.CFG || !F.CFG.API) { h = "رابط الـ API مش متظبط"; t = "حط رابط الـ Deploy في ملف config.js وارفعه تاني."; }
+    else if (er === "net") { h = "السيرفر مش بيرد"; t = "راجع الإنترنت. ولو النت شغال: راجع الرابط في config.js، وإن الـ Deploy متاح لـ Anyone."; }
+    else if (er) { h = "مفيش بيانات لسه"; t = esc(er); syn = er.indexOf("فاضية") > -1; }
+    else if (S.D && !hasData()) { h = "مفيش أعضاء لسه"; t = "حدّث الأعضاء من الشيت الأول."; syn = true; }
+    g.innerHTML = '<div class="gt-c"><h2>' + h + "</h2><p>" + t + '</p>' + (syn ? '<button class="gt-go" id="gtSync">تحديث الأعضاء من الشيت (أدمن)</button>' : "") + '<button class="gt-go" id="gtRetry">جرّب تاني</button><button class="gt-skip" id="gtSkip">ادخل على أي حال</button></div>';
   }
 
   function visit(p) {
@@ -320,7 +326,8 @@
     if ((el = t.closest("#gtPray"))) { var p = getP(); if (p) pray(p); return; }
     if (t.closest("#gtOk")) { if (saveProfile()) { var g = gt(); if (g) stagePray(g, getP()); } return; }
     if (t.closest("#gtSkip")) { enter(); return; }
-    if (t.closest("#gtRetry")) { var g2 = gt(); if (g2) g2.innerHTML = '<div class="gt-c"><p>بنحاول...</p></div>'; F.refreshLive && F.refreshLive(); startGate(); return; }
+    if (t.closest("#gtRetry")) { var g2 = gt(); if (g2) g2.innerHTML = '<div class="gt-c"><p>بنحاول...</p></div>'; if (!hasData() && F.load && !S.busy) F.load(false).then(startGate); else { F.refreshLive && F.refreshLive(); startGate(); } return; }
+    if ((el = t.closest("#gtSync"))) { var sb = document.getElementById("syn"); if (!sb) return; sb.click(); el.textContent = "بيحدّث الأعضاء..."; el.disabled = true; waitData(function (ok) { if (ok) showGate(); else { var g4 = gt(); if (g4) stageOffline(g4); } }, 90000); return; }
     if (t.closest("#gtChange")) { var g3 = gt(); if (g3) stageProfile(g3); return; }
     if (t.closest("#pfOk")) { if (saveProfile()) { F.toast("اتحفظ بروفايلك"); while (S.stack.length) S.stack.pop(); F.paintSheet(); F.render(); } return; }
     if (t.closest("#pfChange")) { var box = $("#pfForm"); if (box) { box.innerHTML = formHtml("pfOk"); } return; }

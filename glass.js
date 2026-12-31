@@ -1,5 +1,5 @@
 /* glass.js - صفحات وتنقل الشكل "زجاج ملوّن" (بيتحمّل آخر ملف، والألوان في glass.css)
-   5 أزرار تحت: الرئيسية / الجولة / الكبتنة / المقارنة / المزيد، وتبويبات كل قسم فوق.
+   5 أزرار تحت: الرئيسية / الجولة / البطولات / المقارنة / المزيد، وتبويبات كل قسم فوق.
    كله عرض: الأرقام من دوال التطبيق نفسها، ومفيش هنا حساب جديد ولا طلب للسيرفر.
    القايمة الجانبية القديمة موجودة مخفية، و"المزيد" بيدوس على زرايرها، فأي زرار تضيفه أو تخفيه بالصلاحيات بيتظبط هنا لوحده.
    شعارات التيمات: أول حرف بلون ثابت. الشعار الحقيقي بيترفع من صفحة "شعارات التيمات" (crests.js)، أو من config.js:  CRESTS: { "اسم التيم": "crests/file.png" } */
@@ -14,7 +14,7 @@
   function pts(n) { n = n1(n); return n === 1 ? "نقطة" : n === 2 ? "نقطتين" : n + " " + (n >= 3 && n <= 10 ? "نقاط" : "نقطة"); }
   function cnt(n, a, b, c) { return !n ? "" : n === 1 ? a : n === 2 ? b : n + " " + (n <= 10 ? c : a); }
   function svg(d, s) { return '<svg width="' + (s || 23) + '" height="' + (s || 23) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
-  var I = { home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", gw: "M4 20V11M10 20V4M16 20v-6M21 20H3", cap: "M4 8l4 4 4-7 4 7 4-4-2 11H6z", vs: "M8 4L4 8l4 4M4 8h12M16 12l4 4-4 4M20 16H8", more: "M5 6h5v5H5zM14 6h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z", s: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4", f: "M4 7h16M7 12h10M10 17h4", l: "M15 6l-6 6 6 6", r: "M9 6l6 6-6 6", me: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-4 4-6 8-6s7 2 8 6" };
+  var I = { cup: "M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 15v4M8 20h8", home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", gw: "M4 20V11M10 20V4M16 20v-6M21 20H3", cap: "M4 8l4 4 4-7 4 7 4-4-2 11H6z", vs: "M8 4L4 8l4 4M4 8h12M16 12l4 4-4 4M20 16H8", more: "M5 6h5v5H5zM14 6h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z", s: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4", f: "M4 7h16M7 12h10M10 17h4", l: "M15 6l-6 6 6 6", r: "M9 6l6 6-6 6", me: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-4 4-6 8-6s7 2 8 6" };
 
   /* ---------- الشعارات ---------- */
   var PAL = [["#C8102E", "#7A0A1C"], ["#1D6FE0", "#0E3F87"], ["#B87900", "#7A5000"], ["#7B3FE4", "#47208C"], ["#0B8A5F", "#075E41"], ["#5B6472", "#333A45"], ["#C2417C", "#7F1F4C"], ["#0E7F99", "#075063"], ["#B4530F", "#733207"], ["#4A5BD0", "#2A3685"], ["#6B7A12", "#444E08"], ["#8A4B2F", "#58301D"]];
@@ -34,9 +34,9 @@
   var HUBS = [
     { id: "home", n: "الرئيسية", i: I.home, t: [["overview", "الرئيسية"]] },
     { id: "gw", n: "الجولة", i: I.gw, f: 1, t: [["teams", "التيمات"], ["members", "الأعضاء"], ["players", "اللاعيبة"], ["round", "الملخص"], ["transfers", "التحويلات"], ["plus", "التحليلات"]] },
-    { id: "cap", n: "الكبتنة", i: I.cap, t: [["captain", "الكبتنة"]] },
-    { id: "vs", n: "المقارنة", i: I.vs, t: [["cmp", "المقارنة"], ["tournaments", "البطولات"]] },
-    { id: "more", n: "المزيد", i: I.more, f: 1, t: [["season_t", "تيمات الموسم"], ["season_m", "أفراد الموسم"]] }
+    { id: "cup", n: "البطولات", i: I.cup, t: [["tournaments", "البطولات"]] },
+    { id: "vs", n: "المقارنة", i: I.vs, t: [["cmp", "المقارنة"]] },
+    { id: "more", n: "المزيد", i: I.more, f: 1, t: [["captain", "الكبتنة"], ["season_t", "تيمات الموسم"], ["season_m", "أفراد الموسم"]] }
   ];
   function dBtn(id) { return $$("#drawer [data-tab]").filter(function (b) { return b.getAttribute("data-tab") === id; })[0]; }
   function hid(b) { return !b || b.hidden || b.style.display === "none"; }
@@ -173,7 +173,7 @@
     var p = prof(), used = {}, row = function (a, n, s) { return '<button type="button" ' + a + "><span>" + esc(n) + (s ? "<small>" + esc(s) + "</small>" : "") + "</span>" + svg(I.l, 18) + "</button>"; };
     HUBS.forEach(function (h) { h.t.forEach(function (t) { used[t[0]] = 1; }); });
     var h = '<button type="button" class="ac1" data-ggo="profb">' + (p ? crest(p.team, 50) : svg(I.me, 40)) + "<span><b>" + esc(p ? p.person : "زائر") + "</b><small>" + (p ? "تيم " + esc(p.team) + "، دوس للتغيير" : "دوس واختار تيمك واسمك") + "</small></span></button>";
-    var big = tabsOf(HUBS[4]).map(function (t) { return [t.id, t.n, I.gw]; }).concat(ok("tournaments") ? [["tournaments", "البطولات", "M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 15v4M8 20h8"]] : [], ok("plus") ? [["plus", "التحليلات", "M4 17l5-6 4 3 7-9M20 5v5M20 5h-5"]] : []);
+    var big = tabsOf(HUBS[4]).map(function (t) { return [t.id, t.n, t.id === "captain" ? I.cap : I.gw]; }).concat(ok("plus") ? [["plus", "التحليلات", "M4 17l5-6 4 3 7-9M20 5v5M20 5h-5"]] : []);
     h += '<div class="ac2">' + big.map(function (t) { return '<button type="button" data-ggt="' + t[0] + '">' + svg(t[2], 25) + esc(t[1]) + "</button>"; }).join("") + "</div>";
     h += '<div class="sec">الإضاءة</div><div class="sg"><button type="button" data-gth="light" class="' + (S.theme !== "dark" ? "on" : "") + '">فاتح</button><button type="button" data-gth="dark" class="' + (S.theme === "dark" ? "on" : "") + '">غامق</button></div>';
     var more = R.tabs.filter(function (t) { return !used[t.id] && ok(t.id); });
